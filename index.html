@@ -86,7 +86,7 @@
 <script>
 /* ===================== CONFIG (여기만 고치세요) ===================== */
 const CONFIG = {
-  ENDPOINT:   "https://script.google.com/macros/s/AKfycbyxBYaiZPn6g-DZSq7BG7CUc86nORr1pc978nShyda-ZVzeTtYZIquYh-ESczU9zd9Lsw/exec",
+  ENDPOINT:   "여기에_APPS_SCRIPT_웹앱_URL_붙여넣기",
   REPLY_TEXT: "영업일 기준 7일 이내",             // 회신 약속 기한
   KEEP_TEXT:  "컨설팅·문의 처리 완료 후 즉시 파기(늦어도 2027. 2. 28.까지)", // 개인정보 보관 기간
   FALLBACK:   "접수가 되지 않으면 부스 현장에서 직접 말씀해 주세요."         // 실패 시 대체 안내
@@ -117,9 +117,9 @@ const CONFIG = {
   <!-- A. 컨설팅 -->
   <div class="card sec" id="secA">
     <h2>2. 컨설팅 내용</h2>
-    <label class="f req">컨설팅 영역 <span class="hint">(최대 2개)</span></label>
+    <label class="f req">컨설팅 영역 <span class="hint">(복수 선택 가능)</span></label>
     <div class="opts two" id="areas"></div>
-    <div class="err" id="e_areas">영역을 1~2개 선택해 주세요.</div>
+    <div class="err" id="e_areas">영역을 1개 이상 선택해 주세요.</div>
 
     <label class="f req">희망 방식</label>
     <div class="opts two" id="methods"></div>
@@ -239,12 +239,6 @@ const CONFIG = {
   build("methods", METHODS, "radio", "method");
   build("interests", INTERESTS, "checkbox", "interest");
 
-  // 컨설팅 영역 최대 2개
-  $("areas").addEventListener("change", e => {
-    const on = [...document.querySelectorAll("input[name=area]:checked")];
-    if (on.length > 2) { e.target.checked = false; }
-  });
-
   // 글자 수 표시
   $("concern").addEventListener("input", () => $("cA").textContent = $("concern").value.length);
   $("inqMsg").addEventListener("input", () => $("cB").textContent = $("inqMsg").value.length);
@@ -271,7 +265,7 @@ const CONFIG = {
     if (!t) return false;
     if (t === "A"){
       const a = checked("area");
-      ok = show("e_areas", a.length < 1 || a.length > 2) && ok;
+      ok = show("e_areas", a.length < 1) && ok;
       ok = show("e_method", checked("method").length === 0) && ok;
       ok = show("e_timing", !$("timing").value) && ok;
       ok = show("e_concern", !$("concern").value.trim()) && ok;
