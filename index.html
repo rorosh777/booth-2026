@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2026 부산교육한마당 수석교사 부스</title>
+<title>수석교사 컨설팅·문의 접수</title>
 <meta name="description" content="수업 고민, 한 줄이면 충분합니다. 1분 접수">
 <!-- 카카오톡·문자 미리보기 (주소를 바꿨다면 아래 URL 3곳도 같이 바꾸세요) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="2026 부산교육한마당">
-<meta property="og:title" content="수석교사 부스 컨설팅·문의 접수">
+<meta property="og:title" content="수석교사 컨설팅·문의 접수">
 <meta property="og:description" content="수업 고민, 한 줄이면 충분합니다. 1분이면 끝나요.">
 <meta property="og:url" content="https://rorosh777.github.io/booth-2026/">
 <meta property="og:image" content="https://rorosh777.github.io/booth-2026/og.png">
@@ -59,6 +59,9 @@
   .type .opt{padding:14px;border-radius:12px}
   .type .opt b{display:block;font-size:15.5px}
   .type .opt span{display:block;font-size:12.5px;color:var(--mute)}
+  .opt > div{text-align:left;word-break:keep-all;min-width:0}
+  .opt .nm{font-size:14.5px;font-weight:600}
+  .opt .sub{display:block;font-size:11.5px;color:var(--mute);line-height:1.35;margin-top:2px}
   .type .opt:has(input:checked){border-color:var(--green);background:var(--green-l)}
   .sec{display:none}.sec.on{display:block}
   .consent{font-size:12.5px;color:var(--mute);background:#f6f9fc;border-radius:10px;padding:10px 12px;margin-bottom:10px}
@@ -86,17 +89,17 @@
 <script>
 /* ===================== CONFIG (여기만 고치세요) ===================== */
 const CONFIG = {
-  ENDPOINT:   "https://script.google.com/macros/s/AKfycbyxBYaiZPn6g-DZSq7BG7CUc86nORr1pc978nShyda-ZVzeTtYZIquYh-ESczU9zd9Lsw/exec",
+  ENDPOINT:   "여기에_APPS_SCRIPT_웹앱_URL_붙여넣기",
   REPLY_TEXT: "영업일 기준 7일 이내",             // 회신 약속 기한
   KEEP_TEXT:  "컨설팅·문의 처리 완료 후 즉시 파기(늦어도 2027. 2. 28.까지)", // 개인정보 보관 기간
-  FALLBACK:   "접수가 되지 않으면 부스 현장에서 직접 말씀해 주세요."         // 실패 시 대체 안내
+  FALLBACK:   "접수가 되지 않으면 잠시 후 다시 시도해 주세요."         // 실패 시 대체 안내
 };
 /* =================================================================== */
 </script>
 
 <header>
   <span class="tag">2026 부산교육한마당</span>
-  <h1>수석교사 부스<br>컨설팅·문의 접수</h1>
+  <h1>수석교사<br>컨설팅·문의 접수</h1>
   <p class="sub">1분이면 끝나요. 수업 고민, 한 줄이면 충분합니다.</p>
 </header>
 
@@ -120,6 +123,11 @@ const CONFIG = {
     <label class="f req">컨설팅 영역 <span class="hint">(복수 선택 가능)</span></label>
     <div class="opts two" id="areas"></div>
     <div class="err" id="e_areas">영역을 1개 이상 선택해 주세요.</div>
+
+    <div id="subjWrap" style="display:none;margin-top:6px">
+      <label class="f">담당 교과·학년 <span class="hint">(선택)</span></label>
+      <input type="text" id="subject" maxlength="30" placeholder="예) 과학, 중2">
+    </div>
 
     <label class="f req">희망 방식</label>
     <div class="opts two" id="methods"></div>
@@ -184,10 +192,20 @@ const CONFIG = {
       <option>교사</option>
       <option>관리자(교장·교감)</option>
       <option>교육전문직</option>
-      <option>신규교사</option>
       <option>기타</option>
     </select>
     <div class="err" id="e_role">구분을 선택해 주세요.</div>
+
+    <div id="careerWrap" style="display:none;margin-top:6px">
+      <label class="f">교사 경력 <span class="hint">(선택)</span></label>
+      <select id="career">
+        <option value="">선택해 주세요</option>
+        <option>3년 이하(저경력)</option>
+        <option>4~10년</option>
+        <option>11~20년</option>
+        <option>21년 이상</option>
+      </select>
+    </div>
 
     <label class="f req">연락처 <span class="hint">(휴대전화 또는 이메일 중 편한 것 하나)</span></label>
     <input type="text" id="contact" maxlength="60" inputmode="email" placeholder="010-0000-0000 또는 이메일">
@@ -225,19 +243,43 @@ const CONFIG = {
 (function(){
   "use strict";
   const $ = id => document.getElementById(id);
-  const AREAS = ["수업 설계·방법","평가","교육과정","학급 운영","신규교사 멘토링","에듀테크·AI","교내 연수 요청","기타"];
-  const METHODS = ["학교 방문","온라인","전화","상관없음"];
+  const AREAS = [
+    ["수업 설계·방법","교과 공통 · 모둠활동, 질문 만들기, 수업 흐름"],
+    ["교과 컨설팅","교과별 · 단원 재구성, 실험·탐구 설계, 성취기준 해석"],
+    ["평가","수행평가, 서·논술형, 과정 중심 평가"],
+    ["교육과정","학교 교육과정 편성·운영"],
+    ["학급 운영","학급 경영, 생활 지도"],
+    ["신규교사 멘토링","신규·저경력 교사 지원"],
+    ["에듀테크·AI","수업 속 AI·디지털 도구 활용"],
+    ["기타",""]
+  ];
+  const METHODS = ["우리 학교로 방문 요청","온라인","전화","상관없음"];
   const INTERESTS = ["수업 나눔·참관","독서·토론 모임","연수·강의 소식","기타 수석교사 행사"];
 
   $("keepTxt").textContent = CONFIG.KEEP_TEXT;
 
   function build(boxId, items, kind, name){
-    $(boxId).innerHTML = items.map(v =>
-      `<label class="opt"><input type="${kind}" name="${name}" value="${v}"><span>${v}</span></label>`).join("");
+    $(boxId).innerHTML = items.map(it => {
+      const v = Array.isArray(it) ? it[0] : it;
+      const sub = Array.isArray(it) && it[1] ? `<span class="sub">${it[1]}</span>` : "";
+      return `<label class="opt"><input type="${kind}" name="${name}" value="${v}"><div><span class="nm">${v}</span>${sub}</div></label>`;
+    }).join("");
   }
   build("areas", AREAS, "checkbox", "area");
   build("methods", METHODS, "radio", "method");
   build("interests", INTERESTS, "checkbox", "interest");
+
+  // '교과 컨설팅'을 고르면 담당 교과·학년 칸이 나타남
+  $("areas").addEventListener("change", () => {
+    $("subjWrap").style.display = checked("area").indexOf("교과 컨설팅") !== -1 ? "block" : "none";
+  });
+
+  // 구분이 '교사'일 때만 경력 메뉴 표시
+  $("role").addEventListener("change", () => {
+    const isTeacher = $("role").value === "교사";
+    $("careerWrap").style.display = isTeacher ? "block" : "none";
+    if (!isTeacher) $("career").value = "";
+  });
 
   // 글자 수 표시
   $("concern").addEventListener("input", () => $("cA").textContent = $("concern").value.length);
@@ -311,13 +353,14 @@ const CONFIG = {
     const t = curType();
     const payload = {
       id: currentId, type: t,
-      name: $("name").value.trim(), org: $("org").value.trim(), role: $("role").value,
+      name: $("name").value.trim(), org: $("org").value.trim(), role: $("role").value, career: $("role").value === "교사" ? $("career").value : "",
       contact: $("contact").value.trim(), consent: $("consent").checked,
       website: $("website").value
     };
     if (t === "A"){
       Object.assign(payload, {
         areas: checked("area"),
+        subject: checked("area").indexOf("교과 컨설팅") !== -1 ? $("subject").value.trim() : "",
         method: checked("method")[0], timing: $("timing").value, message: $("concern").value.trim()
       });
     } else if (t === "B"){
